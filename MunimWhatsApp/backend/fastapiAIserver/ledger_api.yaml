@@ -1,0 +1,16 @@
+# Base URL of your ledger/tool-provider service
+base_url: "http://localhost:8000/api"
+timeout_seconds: 10
+
+# Optional headers; ${VAR} is expanded from environment / .env
+headers:
+  Authorization: "Bearer ${LEDGER_API_TOKEN}"
+
+endpoints:
+  user_exists:  { method: GET,  path: "/users/search" }        # query: ?name=
+  create_user:  { method: POST, path: "/users" }               # body: {name}
+  borrow_money: { method: POST, path: "/transactions/borrow" } # body: {name, amount, reason}
+  return_money: { method: POST, path: "/transactions/return" } # body: {name, amount, reason}
+  get_record:   { method: GET,  path: "/records" }             # query: names (repeated), start_date, end_date
+  get_balance:  { method: GET,  path: "/balances" }            # query: names (repeated)
+  confirm:      { method: POST, path: "/confirm", timeout_seconds: 120 } # body: {question, options, reason}

@@ -1,0 +1,18 @@
+# Server A internal tool-provider & callback configuration
+base_url: "http://localhost:3000"
+timeout_seconds: 15
+confirmation_ttl_seconds: 300
+
+# Sent on every /api/internal/* call to Server A; ${INTERNAL_API_KEY} expands from env / .env
+headers:
+  X-Internal-API-Key: "${INTERNAL_API_KEY}"
+
+endpoints:
+  user_exists:     { method: GET,  path: "/api/internal/users/exists" }
+  create_user:     { method: POST, path: "/api/internal/users" }
+  borrow_money:    { method: POST, path: "/api/internal/transactions/borrow" }
+  return_money:    { method: POST, path: "/api/internal/transactions/return" }
+  get_record:      { method: GET,  path: "/api/internal/records" }
+  get_balance:     { method: GET,  path: "/api/internal/balances" }
+  confirm:         { method: POST, path: "/api/internal/confirm", timeout_seconds: 30 }
+  result_callback: { method: POST, path: "/api/internal/server-b/results", timeout_seconds: 15 }
