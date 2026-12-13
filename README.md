@@ -234,6 +234,8 @@ MUNIM_API_KEY_HEADER=X-API-Key
 MUNIM_API_PORT=8001
 ```
 
+
+
 Endpoint URLs and `confirmation_ttl_seconds` for Server B → Server A calls are configured in [`MunimWhatsApp/backend/fastapiAIserver/server_a_api.yaml`](MunimWhatsApp/backend/fastapiAIserver/server_a_api.yaml).
 
 ### End-to-End Voice & Confirmation Flow
