@@ -1,0 +1,13 @@
+{
+    "name": "munimai-launcher",
+    "version": "1.0.0",
+    "description": "Bootstrap, download dependencies & models, configure, and run MunimAI",
+    "type": "module",
+    "main": "launcher.js",
+    "engines": {
+        "node": ">=18.0.0"
+    },
+    "scripts": {
+        "start": "node launcher.js"
+    }
+}
