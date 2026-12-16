@@ -1,7 +1,8 @@
 # MunimAI (WhatsApp Munim)
 
-An end-to-end WhatsApp voice & text ledger (**Munim / Khata**) system composed of two cooperating services:
+An end-to-end WhatsApp voice & text ledger (**Munim / Khata**) system composed of three parts:
 
+- **Frontend Launcher (`MunimWhatsApp/frontend`)** — All-in-one Node.js bootstrapper (`launcher.js`) that downloads the `MunimWhatsApp/backend` repository, sets up the required environment, installs Python, `uv`, Ollama, Whisper (`faster-whisper`), and Qwen (`qwen2.5:7b`), and runs the whole system.
 - **Server A (`MunimWhatsApp/backend`)** — Node.js / Express gateway that owns the WhatsApp Web session and all Supabase database access. It receives owner messages, persists `.ogg` voice notes, forwards them to Server B, exposes internal ledger APIs, and sends Server B's final `replyText` back over WhatsApp.
 - **Server B (`MunimWhatsApp/backend/fastapiAIserver`)** — Python / FastAPI agentic AI server (**MunimAgentic**) built with **LangChain v1**, **LangGraph**, **Pydantic v2**, **Ollama**, and **faster-whisper**. It transcribes voice notes, interprets natural-language English & Hinglish ledger commands with confidence-aware confirmation guardrails, executes ledger tools against Server A, and posts back a deterministic reply.
 
@@ -9,6 +10,9 @@ An end-to-end WhatsApp voice & text ledger (**Munim / Khata**) system composed o
 
 ```text
 MunimWhatsApp/
+├── frontend/                # All-in-one bootstrapper & launcher
+│   ├── launcher.js          # Downloads backend, dependencies, models, and runs MunimAI
+│   └── package.json         # Launcher npm scripts (`npm run start`)
 └── backend/
     ├── database/            # Supabase SQL migrations, seed, and verification scripts
     ├── scripts/             # Supabase connectivity check script
@@ -25,6 +29,49 @@ MunimWhatsApp/
         ├── server_a_api.yaml# Server A internal API config
         └── README.md        # Server B documentation
 ```
+
+---
+
+## Quick Start: Frontend Launcher (`MunimWhatsApp/frontend`)
+
+The `MunimWhatsApp/frontend` directory contains `launcher.js` and `package.json`, providing a single-command bootstrapper and runner for the project.
+
+### What the Launcher Does
+
+1. **Downloads the backend** (`MunimWhatsApp/backend`) into the target workspace directory.
+2. **Sets up the runtime & environment** — locates or downloads and installs **Python** (3.13+) and **`uv`**, then syncs all workspace dependencies via `uv`.
+3. **Downloads AI runtimes & models** — installs **Ollama** and pulls the **Qwen** model (`qwen2.5:7b` by default), and downloads the **Whisper** (`faster-whisper`) speech-to-text model with live progress reporting. (If `--gemini-key` is provided, it skips Ollama/Qwen and configures Google Gemini instead.)
+4. **Configures & launches the full stack** — writes the required configuration and starts the server automatically.
+
+### Usage
+
+**Prerequisites:** Node.js 18+
+
+```powershell
+cd MunimWhatsApp/frontend
+
+# Default: download backend & local models (Python, uv, Ollama, Qwen, Whisper) and launch
+npm run start
+
+# Optional: use Google Gemini API instead of local Ollama/Qwen
+npm run start -- --gemini-key=YOUR_API_KEY
+
+# Show all available options
+node launcher.js --help
+```
+
+### Launcher Options
+
+| Option | Description |
+| --- | --- |
+| `--gemini-key=<key>` | Skip Ollama & Qwen; configure and run using the Google Gemini API. |
+| `--gemini-model=<model>` | Gemini model name to configure (default: `gemini-3.5-flash-lite`). |
+| `--ollama-model=<model>` | Ollama model to configure and pull (default: `qwen2.5:7b`). |
+| `--whisper-model=<size>` | `faster-whisper` model size to download (default: `small`). |
+| `--dir=<path>` | Target directory for downloading and running the backend. |
+| `--force-download` | Re-download the backend into `--dir` even if files already exist. |
+| `--setup-only` | Complete all downloads and environment setup without launching the server. |
+| `-h`, `--help` | Display help information. |
 
 ---
 
